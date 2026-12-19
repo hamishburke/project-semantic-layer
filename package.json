@@ -1,0 +1,39 @@
+{
+  "name": "project-semantic-layer",
+  "version": "0.1.0",
+  "description": "Connect source code, documentation, requirements, decisions, research and tests into one evidence-backed project graph that people and AI agents can query.",
+  "main": "main.js",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit -p tsconfig.json && node esbuild.config.mjs production",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "eval": "node --experimental-strip-types scripts/eval-retrieval.ts",
+    "version": "node version-bump.mjs && git add manifest.json versions.json"
+  },
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "knowledge-graph",
+    "code-search",
+    "embeddings"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/cytoscape": "^3.21.9",
+    "@types/node": "^26.6.12",
+    "@types/picomatch": "^4.0.3",
+    "builtin-modules": "^5.5.0",
+    "esbuild": "^0.28.2",
+    "obsidian": "^1.16.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@babel/parser": "^8.1.9",
+    "cytoscape": "^3.35.1",
+    "picomatch": "^4.0.7"
+  }
+}
