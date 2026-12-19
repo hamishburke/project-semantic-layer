@@ -57,7 +57,7 @@ export const DEFAULT_INDEXER_OPTIONS: IndexerOptions = {
  * Cross-file relations are re-resolved from stored raw references at the end of every run.
  */
 export class Indexer {
-  private readonly opts: IndexerOptions;
+  private opts: IndexerOptions;
 
   constructor(
     readonly index: ProjectIndex,
@@ -66,6 +66,10 @@ export class Indexer {
     private readonly clock: () => number = Date.now,
   ) {
     this.opts = { ...DEFAULT_INDEXER_OPTIONS, ...opts };
+  }
+
+  updateOptions(opts: Partial<IndexerOptions>): void {
+    this.opts = { ...this.opts, ...opts };
   }
 
   async run(
