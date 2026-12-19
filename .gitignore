@@ -4,3 +4,4 @@ main.js
 .eval-cache/
 coverage/
 data.json
+dist/

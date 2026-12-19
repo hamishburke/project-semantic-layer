@@ -132,3 +132,17 @@ Plain section. REQ-001 again.
     expect(fm.lineCount).toBe(7);
   });
 });
+
+describe("TypeScriptParser JavaScript patterns", () => {
+  it("extracts object-literal members and prototype/exports assignments", () => {
+    const r = new TypeScriptParser().parse(ctx("src/m.js", `const api = { start() { helper(); }, stop: function () {} };
+function helper() {}
+exports.run = function () { api.start(); };
+Widget.prototype.draw = () => helper();
+`));
+    const syms = r.entities.map((e) => e.symbol).filter(Boolean);
+    expect(syms).toEqual(expect.arrayContaining(["api.start", "api.stop", "helper", "run", "Widget.draw"]));
+    const calls = r.relations.filter((x) => x.type === "calls").map((x) => `${x.source.split("#")[1]}->${x.target.split("#")[1]}`);
+    expect(calls).toEqual(expect.arrayContaining(["api.start->helper", "run->api.start", "Widget.draw->helper"]));
+  });
+});

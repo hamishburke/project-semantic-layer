@@ -310,6 +310,19 @@ export class TypeScriptParser implements LanguageParser {
       }
     };
 
+    const handleObjectMethods = (obj: N, owner: string, parentId: string) => {
+      for (const pr of obj.properties) {
+        const key = propName(pr.key);
+        if (!key) continue;
+        const fn = pr.type === "ObjectMethod" ? pr : isFunctionNode(pr.value) ? pr.value : null;
+        if (!fn) continue;
+        const sym = `${owner}.${key}`;
+        const id = addEntity("method", sym, sym, pr, parentId, { metadata: { objectMember: true } });
+        localSymbols.set(sym, id);
+        recordCalls(fn.body, { id, symbol: sym, kind: "method" }, fn.params);
+      }
+    };
+
     const handleDeclaration = (node: N, parent: string, isExported: boolean) => {
       switch (node.type) {
         case "FunctionDeclaration":
@@ -355,6 +368,12 @@ export class TypeScriptParser implements LanguageParser {
               recordCalls(init.body, { id, symbol: name, kind: "function" }, init.params);
             } else if (init?.type === "ClassExpression") {
               handleClass({ ...init, loc: d.loc }, name, parent);
+            } else if (init?.type === "ObjectExpression" && init.properties.some((pr: N) => pr.type === "ObjectMethod" || isFunctionNode(pr.value))) {
+              // Common JS module pattern: `const api = { start() {}, stop: function () {} }`
+              let parentId = parent;
+              if (isExported) parentId = addEntity("variable", name, name, node.declarations.length === 1 ? node : d, parent, { metadata: { exported: true } });
+              localSymbols.set(name, parentId);
+              handleObjectMethods(init, name, parentId);
             } else if (isExported) {
               const id = addEntity("variable", name, name, node.declarations.length === 1 ? node : d, parent, { metadata: { exported: true } });
               localSymbols.set(name, id);
@@ -433,7 +452,13 @@ export class TypeScriptParser implements LanguageParser {
         }
         case "ExpressionStatement":
           if (isTest && st.expression.type === "CallExpression" && testCallee(st.expression)) handleTestCalls(st, fileId, "");
-          else recordCalls(st, { id: fileId, symbol: "", kind: "code-file" });
+          else if (st.expression.type === "AssignmentExpression" && isFunctionNode(st.expression.right) && exprName(st.expression.left)) {
+            // `exports.foo = function () {}`, `Foo.prototype.bar = () => {}`
+            const sym = exprName(st.expression.left)!.replace(/^(module\.)?exports\./, "").replace(".prototype.", ".");
+            const id = addEntity(sym.includes(".") ? "method" : "function", sym, sym, st, fileId, { metadata: { exported: /^(module\.)?exports\./.test(exprName(st.expression.left)!) } });
+            localSymbols.set(sym, id);
+            recordCalls(st.expression.right.body, { id, symbol: sym, kind: "function", className: sym.includes(".") ? sym.split(".")[0] : undefined }, st.expression.right.params);
+          } else recordCalls(st, { id: fileId, symbol: "", kind: "code-file" });
           break;
         default:
           handleDeclaration(st, fileId, exported.has(st.id?.name ?? ""));
