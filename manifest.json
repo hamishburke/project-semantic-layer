@@ -1,0 +1,9 @@
+{
+  "id": "project-semantic-layer",
+  "name": "Project Semantic Layer",
+  "version": "0.1.0",
+  "minAppVersion": "1.6.0",
+  "description": "Connect source code, documentation, requirements, decisions and tests into an evidence-backed project graph you and AI agents can query.",
+  "author": "Hamish Burke",
+  "isDesktopOnly": false
+}
