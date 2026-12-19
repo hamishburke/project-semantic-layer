@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Check release files
+        run: |
+          test -s main.js && test -s manifest.json && test -s styles.css
+          node -e "const m=require('./manifest.json'),p=require('./package.json'),v=require('./versions.json'); if(m.version!==p.version) throw new Error('manifest/package version mismatch'); if(!v[m.version]) throw new Error('versions.json missing '+m.version); if(m.id.includes('obsidian')) throw new Error('id must not contain obsidian'); if(m.description.length>250||!m.description.endsWith('.')) throw new Error('description rules');"
+      - name: Retrieval evaluation (lexical baseline)
+        run: |
+          npm run build:cli
+          node dist/psl.cjs eval tests/fixtures/sample-project eval/sample-project.cases.json > eval-report.json
+          node -e "const r=require('./eval-report.json'); console.log('R@5', r.recallAt5, 'MRR', r.mrr)"

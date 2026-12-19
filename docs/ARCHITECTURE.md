@@ -68,3 +68,12 @@ Query/document prefixes differ per model (e.g. nomic needs `search_query:` / `se
 4. **Community review.** Node `fs` use normally implies `isDesktopOnly: true`. We guard it at runtime to keep a mobile fallback; if review insists, flip the flag (one line).
 5. **Call resolution without a type checker** is name-based (local scope, imports, `this.` methods). It is precise for direct calls and misses dynamic dispatch. Relations carry the resolution method as evidence so users can judge.
 6. **Sync bloat.** The derived index sits in the plugin folder; vault sync tools may copy it. It is rebuildable and documented as safe to exclude.
+
+## 6. Implementation notes (0.1.0)
+
+- **Call resolution** uses lightweight type hints in addition to imports: parameter and field annotations (`store: SessionStore`), constructor parameter properties and `const x = new Foo()` let `x.m()` resolve to `Foo.m`. Unresolvable calls (library, dynamic) are dropped rather than guessed.
+- **JavaScript patterns**: object-literal members (`const api = { start() {} }`), `exports.x = function`, `Foo.prototype.m = …` become entities.
+- **Fallback parsing**: when Babel cannot recover from a syntax error, top-level declarations are found by pattern and flagged `approximate`.
+- **Timestamps**: entities parsed in the same run share one timestamp, so "possibly outdated docs" only appears when code changes in a later run than the doc.
+- **Tooling**: TypeScript 6 for type-checking (typescript-eslint does not support TypeScript 7 yet); `eslint-plugin-obsidianmd` recommended rules pass with two warnings (declarative settings API not adopted yet; `globalThis` used in the Obsidian-free core).
+- **Testing without Obsidian**: the plugin entry point is exercised in jsdom against a small mock of the Obsidian API (`tests/smoke`), including Cytoscape rendering into a stubbed canvas.

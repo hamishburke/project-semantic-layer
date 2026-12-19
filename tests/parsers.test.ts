@@ -146,3 +146,10 @@ Widget.prototype.draw = () => helper();
     expect(calls).toEqual(expect.arrayContaining(["api.start->helper", "run->api.start", "Widget.draw->helper"]));
   });
 });
+
+describe("comment tags", () => {
+  it("takes only the target list after a tag, not the prose that follows", () => {
+    const r = new TypeScriptParser().parse(ctx("src/x.ts", "// @implements REQ-1 on Foo -> confirmed\n/** @verifies REQ-2, REQ-3 because reasons. */\nexport function f() {}\n"));
+    expect(r.refs.filter((x) => x.kind === "tag").map((x) => x.spec)).toEqual(["<REQ-1", "REQ-2", "REQ-3"]);
+  });
+});

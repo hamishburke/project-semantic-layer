@@ -211,11 +211,13 @@ export class TypeScriptParser implements LanguageParser {
     };
 
     const scanCommentTags = (comment: string, owner: string, line: number) => {
-      for (const m of comment.matchAll(/@([A-Za-z-]+)\s+([^\s*][^\n*]*)/g)) {
+      // `@tag target` or `@tag a, b, c`. Prose after the target list is ignored.
+      for (const m of comment.matchAll(/@([A-Za-z-]+)[ \t]+([^\s,*]+(?:[ \t]*,[ \t]*[^\s,*]+)*)/g)) {
         const tag = COMMENT_TAGS[m[1].toLowerCase()];
         if (!tag) continue;
-        for (const target of m[2].split(/[,\s]+/).filter(Boolean)) {
-          refs.push({ from: owner, kind: "tag", relation: tag.type, spec: (tag.reverse ? "<" : "") + target.replace(/[{}]/g, ""), line, origin: "explicit" });
+        for (const raw of m[2].split(/\s*,\s*/)) {
+          const target = raw.replace(/[{}`'"]/g, "").replace(/[.;:)]+$/, "");
+          if (target) refs.push({ from: owner, kind: "tag", relation: tag.type, spec: (tag.reverse ? "<" : "") + target, line, origin: "explicit" });
         }
       }
     };
@@ -511,7 +513,7 @@ export class TypeScriptParser implements LanguageParser {
       const next = c.loc.end.line + 1;
       const owner = lineOwners.find((o) => o.start === next)?.id ?? ownerOf(line);
       const tagged = new Set<string>();
-      for (const m of c.value.matchAll(/@[A-Za-z-]+\s+([^\n*]*)/g)) for (const f of findIds(m[1], ctx.idPatterns)) tagged.add(f.id);
+      for (const m of c.value.matchAll(/@[A-Za-z-]+[ \t]+([^\s,*]+(?:[ \t]*,[ \t]*[^\s,*]+)*)/g)) for (const f of findIds(m[1], ctx.idPatterns)) tagged.add(f.id);
       for (const f of findIds(c.value, ctx.idPatterns)) if (!tagged.has(f.id)) refs.push({ from: owner, kind: "id-mention", name: f.id, line, origin: "lexical" });
       scanCommentTags(c.value, owner, line);
     }

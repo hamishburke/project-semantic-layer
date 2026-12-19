@@ -78,6 +78,9 @@ export class Indexer {
     options: { signal?: AbortSignalLike; onProgress?: (p: IndexProgress) => void; paths?: Map<string, string[]> } = {},
   ): Promise<IndexRunResult> {
     const started = this.clock();
+    // One timestamp per run: entities changed in the same run are equally fresh, so staleness
+    // (code changed after the doc that describes it) only appears across runs.
+    const runNow = started;
     const { signal, onProgress } = options;
     const result: IndexRunResult = { scanned: 0, parsed: 0, unchanged: 0, removed: 0, failed: [], unavailableSources: [], durationMs: 0, changedEntityIds: [], removedEntityIds: [], truncatedSources: [] };
     const idPatterns = compileIdPatterns(this.opts.idPatterns);
@@ -167,7 +170,7 @@ export class Indexer {
           continue;
         }
         try {
-          const now = this.clock();
+          const now = runNow;
           const parsed = parser.parse({
             sourceId: cfg.id,
             path: file.path,
