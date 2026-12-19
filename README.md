@@ -162,7 +162,7 @@ Other languages are skipped. The parser interface accepts new languages (e.g. a 
 
 ```sh
 npm install
-npm test          # 50 tests: parsers, indexing, resolution, embeddings, suggestions, review, queries, graph, bundles, evaluation, plugin smoke test
+npm test          # 50 tests (Node 22+): parsers, indexing, resolution, embeddings, suggestions, review, queries, graph, bundles, evaluation, plugin smoke test
 npm run lint      # eslint-plugin-obsidianmd recommended rules
 npm run build     # type-check and bundle main.js
 npm run build:cli && node dist/psl.cjs eval tests/fixtures/sample-project eval/sample-project.cases.json --embed lexical
