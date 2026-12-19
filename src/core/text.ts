@@ -84,7 +84,8 @@ export function sharedTerms(a: string, b: string, limit = 8): string[] {
 export function bestPassage(text: string, query: string, maxLen = 240): string {
   const q = new Set(tokenize(query));
   const pieces = text
-    .split(/(?<=[.!?])\s+|\n+/)
+    .replace(/([.!?])\s+/g, "$1\n")
+    .split(/\n+/)
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
   let best = pieces[0] ?? "";

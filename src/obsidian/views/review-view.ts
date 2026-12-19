@@ -151,10 +151,10 @@ export class ReviewView extends ItemView {
         card.createDiv({ cls: "psl-warning", text: "One side has changed since you confirmed this. Check it still holds." });
       }
       const undo = card.createEl("button", { text: "Undo decision" });
-      undo.addEventListener("click", async () => {
+      undo.addEventListener("click", () => {
         const [src, type, tgt] = d.key.split("|");
         engine.review.undo(src, tgt, type as RelationType);
-        await engine.persistUserData();
+        void engine.persistUserData();
       });
     }
   }
@@ -224,13 +224,13 @@ export class ReviewView extends ItemView {
     setIcon(yes.createSpan(), "check");
     const no = actions.createEl("button", { text: "Reject" });
     setIcon(no.createSpan(), "x");
-    yes.addEventListener("click", async () => {
+    yes.addEventListener("click", () => {
       engine.review.confirm(r, { type: chosenType, note: note.value || undefined });
-      await engine.persistUserData();
+      void engine.persistUserData();
     });
-    no.addEventListener("click", async () => {
+    no.addEventListener("click", () => {
       engine.review.reject(r, note.value || undefined);
-      await engine.persistUserData();
+      void engine.persistUserData();
     });
   }
 }

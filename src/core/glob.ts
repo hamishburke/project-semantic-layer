@@ -35,7 +35,7 @@ function expandDirPattern(p: string): string[] {
 }
 
 export const DEFAULT_EXCLUDES = [
-  "node_modules", ".git", ".obsidian", ".trash", "dist", "build", "out", "coverage", ".next", ".turbo",
+  "node_modules", ".git", ".trash", "dist", "build", "out", "coverage", ".next", ".turbo",
   ".cache", "vendor", "target", "__pycache__", ".venv", "*.min.js", "*.map", "*.lock", "package-lock.json",
   "yarn.lock", "pnpm-lock.yaml", "*.d.ts",
 ];

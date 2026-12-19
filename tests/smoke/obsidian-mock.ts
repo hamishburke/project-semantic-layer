@@ -48,6 +48,8 @@ export function installDomHelpers(): void {
   P.appendText = function (this: HTMLElement, t: string) {
     this.appendChild(document.createTextNode(t));
   };
+  (globalThis as unknown as { activeDocument: Document; activeWindow: Window }).activeDocument = document;
+  (globalThis as unknown as { activeWindow: Window }).activeWindow = window;
   // Cytoscape draws on canvas; jsdom has none. Give it a context whose methods do nothing.
   const ctx = new Proxy({}, { get: (_t, k) => (k === "measureText" ? () => ({ width: 10 }) : k === "getImageData" ? () => ({ data: [] }) : () => {}), set: () => true });
   (HTMLCanvasElement.prototype as unknown as { getContext: () => unknown }).getContext = () => ctx;
@@ -319,7 +321,7 @@ export class Setting {
   }
   private control(cb: (c: unknown) => unknown) {
     const input = this.settingEl.createEl("input");
-    cb(chainable(Object.assign(new Chain(input), { inputEl: input })));
+    cb(chainable(Object.assign(new Chain(input), { inputEl: input, buttonEl: input })));
     return this;
   }
   addToggle(cb: (c: unknown) => unknown) {

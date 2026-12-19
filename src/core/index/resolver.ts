@@ -160,7 +160,7 @@ export class Resolver {
       const fid = fileEntityId(rec.sourceId, rec.path);
       this.recordsById.set(fid, rec);
       let m = this.files.get(rec.sourceId);
-      if (!m) this.files.set(rec.sourceId, (m = new Map()));
+      if (!m) this.files.set(rec.sourceId, (m = new Map<string, EntityId>()));
       m.set(rec.path, fid);
 
       const syms = new Map<string, EntityId>();
@@ -175,7 +175,7 @@ export class Resolver {
         }
         if (e.language === "markdown" && e.symbol) {
           let sm = this.sectionsByDoc.get(fid);
-          if (!sm) this.sectionsByDoc.set(fid, (sm = new Map()));
+          if (!sm) this.sectionsByDoc.set(fid, (sm = new Map<string, EntityId>()));
           sm.set(e.name.toLowerCase(), e.id);
           sm.set(e.symbol.toLowerCase(), e.id);
         }

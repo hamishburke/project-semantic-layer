@@ -390,37 +390,45 @@ export class ProjectGraphView extends ItemView {
       this.level === "neighbourhood" && this.focus
         ? { name: "concentric", concentric: (node: cytoscape.NodeSingular) => (node.id() === this.focus ? 10 : this.expanded.includes(node.id()) ? 5 : 1), levelWidth: () => 1, animate: false, minNodeSpacing: 30 }
         : { name: "cose", animate: false, nodeRepulsion: () => 9000, idealEdgeLength: () => 90, numIter: n > 200 ? 600 : 1200, randomize: true, componentSpacing: 60, nestingFactor: 1.1 };
-    this.cy.layout(opts as cytoscape.LayoutOptions).run();
+    this.cy.layout(opts).run();
     this.cy.fit(undefined, 30);
   }
 
   private bindEvents(): void {
     const cy = this.cy!;
+    // Cytoscape types event targets as `any`; narrow them once here.
+    const node = (ev: cytoscape.EventObject) => ev.target as cytoscape.NodeSingular;
+    const edge = (ev: cytoscape.EventObject) => ev.target as cytoscape.EdgeSingular;
+    const str = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
     cy.on("tap", "node", (ev) => {
-      const id = ev.target.data("entityId") ?? ev.target.id();
-      this.selected = id;
-      this.highlightNeighbours(ev.target);
+      const n = node(ev);
+      this.selected = str(n.data("entityId")) ?? n.id();
+      this.highlightNeighbours(n);
       this.renderDetailsPanel();
     });
     cy.on("tap", (ev) => {
-      if (ev.target === cy) {
-        cy.elements().removeClass("dim");
-      }
+      if (ev.target === cy) cy.elements().removeClass("dim");
     });
-    cy.on("mouseover", "edge", (ev) => ev.target.addClass("hover"));
-    cy.on("mouseout", "edge", (ev) => ev.target.removeClass("hover"));
+    cy.on("mouseover", "edge", (ev) => {
+      edge(ev).addClass("hover");
+    });
+    cy.on("mouseout", "edge", (ev) => {
+      edge(ev).removeClass("hover");
+    });
     cy.on("tap", "edge", (ev) => {
-      const r = this.host.engine.index.getRelation(ev.target.data("relationId"));
+      const r = this.host.engine.index.getRelation(str(edge(ev).data("relationId")) ?? "");
       if (r) {
         this.selected = r.source;
         this.renderDetailsPanel();
       }
     });
-    cy.on("dbltap", "node", (ev) => this.drill(ev.target.id(), ev.target.data("kind"), ev.target.data("entityId")));
+    cy.on("dbltap", "node", (ev) => {
+      const n = node(ev);
+      this.drill(n.id(), str(n.data("kind")) ?? "", str(n.data("entityId")));
+    });
     cy.on("cxttap", "node", (ev) => {
-      const id = ev.target.data("entityId") ?? ev.target.id();
-      const oe = ev.originalEvent as MouseEvent;
-      this.nodeMenu(id, ev.target.data("kind"), oe);
+      const n = node(ev);
+      this.nodeMenu(str(n.data("entityId")) ?? n.id(), str(n.data("kind")) ?? "", ev.originalEvent);
     });
   }
 

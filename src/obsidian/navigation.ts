@@ -44,7 +44,6 @@ export async function openEntity(app: App, engine: Engine, e: Entity, editorUrlT
     return;
   }
   try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const electron = (window as unknown as { require: (m: string) => { shell: { openPath(p: string): Promise<string> } } }).require("electron");
     await electron.shell.openPath(abs);
   } catch {

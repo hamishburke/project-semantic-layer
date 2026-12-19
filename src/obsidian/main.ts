@@ -54,8 +54,8 @@ export default class ProjectSemanticLayerPlugin extends Plugin {
     });
   }
 
-  async onunload(): Promise<void> {
-    await this.engine?.dispose();
+  onunload(): void {
+    void this.engine?.dispose();
   }
 
   async saveSettings(): Promise<void> {

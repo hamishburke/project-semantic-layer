@@ -9,7 +9,6 @@ import { findIds } from "./types";
 
 /* Babel's AST is walked through a loose node type so the parser tolerates AST shape
    differences between Babel releases (e.g. heritage clause node names changed in v8). */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
 
 const SKIP_KEYS = new Set(["loc", "start", "end", "range", "extra", "leadingComments", "trailingComments", "innerComments", "comments", "tokens", "type"]);

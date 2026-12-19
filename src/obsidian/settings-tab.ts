@@ -227,7 +227,7 @@ export class PSLSettingTab extends PluginSettingTab {
       new Setting(containerEl)
         .setName("Minimum similarity")
         .setDesc("Scores depend on the model; tune this per model. Higher means fewer, stronger suggestions.")
-        .addSlider((sl) => sl.setLimits(0.1, 0.95, 0.01).setValue(s.suggestMinScore).setDynamicTooltip().onChange(async (v) => {
+        .addSlider((sl) => sl.setLimits(0.1, 0.95, 0.01).setValue(s.suggestMinScore).onChange(async (v) => {
           s.suggestMinScore = v;
           await save();
         }));
@@ -263,7 +263,10 @@ export class PSLSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName("Rebuild index")
       .setDesc("Deletes the derived index and vectors and rebuilds them from the sources. Your confirmed and rejected relationships are kept.")
-      .addButton((b) => b.setButtonText("Rebuild").setWarning().onClick(() => void this.plugin.engine.runIndex({ rebuild: true })));
+      .addButton((b) => {
+        b.setButtonText("Rebuild").onClick(() => void this.plugin.engine.runIndex({ rebuild: true }));
+        b.buttonEl.addClass("mod-warning");
+      });
   }
 }
 

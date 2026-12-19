@@ -33,7 +33,7 @@ const http: HttpClient = async (req) => {
   const res = await requestUrl({ url: req.url, method: req.method, headers: req.headers, body: req.body, throw: false });
   let json: unknown = null;
   try {
-    json = res.json;
+    json = res.json as unknown;
   } catch {
     // not JSON
   }
@@ -129,7 +129,9 @@ export class Engine {
     }
     if (Platform.isDesktopApp) {
       const node = nodeModules();
-      if (node) for (const repo of this.settings.repositories) if (repo.enabled && repo.root) out.push(new LocalRepoConnector(repo, node.fs, node.path, maxBytes));
+      // A repository that is also an Obsidian vault has a config folder we should not index.
+      const configDir = this.app.vault.configDir;
+      if (node) for (const repo of this.settings.repositories) if (repo.enabled && repo.root) out.push(new LocalRepoConnector({ ...repo, exclude: [...repo.exclude, configDir] }, node.fs, node.path, maxBytes));
     }
     this.connectorCache = out;
     return out;
@@ -158,7 +160,7 @@ export class Engine {
         if (this.index.loadSnapshot(snap)) this.indexer.resolve();
       }
       if (await adapter.exists(this.path("vectors.json"))) {
-        const header = JSON.parse(await adapter.read(this.path("vectors.json")));
+        const header = JSON.parse(await adapter.read(this.path("vectors.json"))) as { key: string; dims: number; ids: string[]; hashes: string[] };
         const data = await adapter.readBinary(this.path("vectors.bin"));
         this.loadedSpace = VectorSpace.deserialize(header, data);
       }
@@ -451,7 +453,6 @@ export class Engine {
 function nodeModules(): { fs: NodeFsLike; path: NodePathLike } | null {
   try {
     // Desktop only: Obsidian's desktop app exposes Node's module loader to plugins.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const req = (window as unknown as { require?: (m: string) => unknown }).require;
     if (!req) return null;
     return { fs: req("fs") as NodeFsLike, path: req("path") as NodePathLike };

@@ -77,11 +77,12 @@ export function renderDetails(el: HTMLElement, ctx: DetailsContext, e: Entity | 
   const pre = prev.createEl("pre");
   pre.createEl("code", { text: e.text.slice(0, 3000) });
   const load = ps.createEl("button", { cls: "psl-link-button", text: "Load current" });
-  load.addEventListener("click", async (ev) => {
+  load.addEventListener("click", (ev) => {
     ev.preventDefault();
-    const text = await engine.readEntitySource(e);
-    pre.empty();
-    pre.createEl("code", { text: text ?? "Source not available on this device." });
+    void engine.readEntitySource(e).then((text) => {
+      pre.empty();
+      pre.createEl("code", { text: text ?? "Source not available on this device." });
+    });
   });
 
   // Relations grouped by phrase
@@ -142,13 +143,13 @@ function renderRelationRow(parent: HTMLElement, ctx: DetailsContext, r: Relation
   if (r.status === "suggested") {
     const yes = row.createEl("button", { text: "Confirm", cls: "mod-cta psl-small" });
     const no = row.createEl("button", { text: "Reject", cls: "psl-small" });
-    yes.addEventListener("click", async () => {
+    yes.addEventListener("click", () => {
       ctx.engine.review.confirm(r);
-      await ctx.engine.persistUserData();
+      void ctx.engine.persistUserData();
     });
-    no.addEventListener("click", async () => {
+    no.addEventListener("click", () => {
       ctx.engine.review.reject(r);
-      await ctx.engine.persistUserData();
+      void ctx.engine.persistUserData();
     });
   } else if (r.origin === "explicit" && r.id.length && ctx.engine.index.user.explicit.some((x) => x.id === r.id)) {
     const more = row.createEl("button", { cls: "clickable-icon psl-small", attr: { "aria-label": "More" } });

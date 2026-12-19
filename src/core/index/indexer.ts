@@ -1,3 +1,4 @@
+import { yieldToEventLoop } from "../async";
 import { PathFilter } from "../glob";
 import { hashString } from "../hash";
 import { sourceEntityId } from "../ids";
@@ -83,7 +84,7 @@ export class Indexer {
     let sliceStart = this.clock();
     const maybeYield = async () => {
       if (this.clock() - sliceStart >= this.opts.sliceMs) {
-        await new Promise((r) => setTimeout(r, 0));
+        await yieldToEventLoop();
         sliceStart = this.clock();
       }
       throwIfCancelled(signal);

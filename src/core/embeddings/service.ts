@@ -1,3 +1,4 @@
+import { yieldToEventLoop } from "../async";
 import type { AbortSignalLike } from "../connectors/types";
 import { throwIfCancelled } from "../connectors/types";
 import type { ProjectIndex } from "../index/store";
@@ -104,7 +105,7 @@ export class EmbeddingService {
       batch.forEach((e, j) => this.space!.upsert(e.id, e.contentHash, vectors[j]));
       result.embedded += batch.length;
       options.onProgress?.(Math.min(i + batch.length, work.length), work.length);
-      await new Promise((r) => setTimeout(r, 0));
+      await yieldToEventLoop();
     }
     result.space = this.key;
     result.durationMs = Date.now() - started;

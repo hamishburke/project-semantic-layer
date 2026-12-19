@@ -99,7 +99,7 @@ export async function buildContextBundle(q: ProjectQueryService, opts: BundleOpt
       if (anchor.id !== s.id) consider(anchor, "related", `Encloses ${s.name}`, 3);
       const t = r.type.replace(/-/g, " ");
       const label = `${out ? `${anchor.name} ${t} ${other.name}` : `${other.name} ${t} ${anchor.name}`}${anchor.id !== s.id ? ` (enclosing ${anchor.kind} of ${s.name})` : ""} [${r.origin}, ${r.status}]${r.status === "suggested" ? " (unreviewed suggestion)" : ""}`;
-      let role: BundleRole | null = null;
+      let role: BundleRole;
       if (other.kind === "requirement") role = "requirement";
       else if (other.kind === "decision") role = "decision";
       else if (other.kind === "research") role = "research";

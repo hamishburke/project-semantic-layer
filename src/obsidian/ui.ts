@@ -82,7 +82,7 @@ export function relationPhrase(type: RelationType, outgoing: boolean): string {
 }
 
 export function cssVar(name: string, fallback = "#888"): string {
-  const v = getComputedStyle(document.body).getPropertyValue(name).trim();
+  const v = getComputedStyle(activeDocument.body).getPropertyValue(name).trim();
   return v || fallback;
 }
 

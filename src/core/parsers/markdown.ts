@@ -20,7 +20,7 @@ const INLINE_CODE = /`([^`\n]{2,80})`/g;
 const HASHTAG = /(?:^|\s)#([A-Za-z][\w/-]{1,60})/g;
 
 function cleanTitle(t: string): string {
-  return t.replace(/\[\[([^\]|]*)(?:\|([^\]]*))?\]\]/g, (_m, a, b) => b ?? a).replace(/[*_`]/g, "").trim();
+  return t.replace(/\[\[([^\]|]*)(?:\|([^\]]*))?\]\]/g, (_m: string, a: string, b: string | undefined) => b ?? a).replace(/[*_`]/g, "").trim();
 }
 
 /** Symbol-like inline code: `Foo`, `foo()`, `Foo.bar`, `foo_bar`. Excludes paths, shell, prose. */
