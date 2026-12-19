@@ -25,15 +25,25 @@ export function splitIdentifier(word: string): string[] {
     .filter(Boolean);
 }
 
-/** Very light stemmer: enough to match plural/verb forms without a dictionary. */
+/**
+ * Light suffix-stripping stemmer (Porter-inspired, no dictionary): enough to match
+ * manager/management, rotate/rotation, expire/expired, session/sessions.
+ */
 export function stem(word: string): string {
-  if (word.length <= 4) return word;
-  if (word.endsWith("ies")) return word.slice(0, -3) + "y";
-  if (word.endsWith("ing") && word.length > 6) return word.slice(0, -3);
-  if (word.endsWith("ed") && word.length > 5) return word.slice(0, -2);
-  if (word.endsWith("es") && /(ss|sh|ch|x|z)es$/.test(word)) return word.slice(0, -2);
-  if (word.endsWith("s") && !word.endsWith("ss")) return word.slice(0, -1);
-  return word;
+  let w = word;
+  if (w.length <= 3) return w;
+  if (w.endsWith("ies") && w.length > 4) w = w.slice(0, -3) + "y";
+  else if (/(ss|sh|ch|x|z)es$/.test(w)) w = w.slice(0, -2);
+  else if (w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us") && !w.endsWith("is")) w = w.slice(0, -1);
+  const rules: [string, string][] = [["ational", "ate"], ["ation", "ate"], ["ments", ""], ["ment", ""], ["ness", ""], ["ing", ""], ["ed", ""], ["er", ""], ["ly", ""], ["ity", ""]];
+  for (const [suf, rep] of rules) {
+    if (w.endsWith(suf) && w.length - suf.length + rep.length >= 4) {
+      w = w.slice(0, -suf.length) + rep;
+      break;
+    }
+  }
+  if (w.endsWith("e") && w.length > 4) w = w.slice(0, -1);
+  return w;
 }
 
 /** Tokens for matching: lower-cased, split, stemmed, stopwords and very short tokens removed. */
